@@ -1,0 +1,14 @@
+{
+  "countries": [
+    {
+      "code": "USA",
+      "name": "United States",
+      "regions": ["California", "New York", "Texas", "Florida", "Illinois"]
+    },
+    {
+      "code": "CANADA",
+      "name": "Canada",
+      "regions": ["Ontario", "Quebec", "British Columbia", "Alberta", "Manitoba"]
+    }
+  ]
+}

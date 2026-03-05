@@ -1,0 +1,67 @@
+{
+  "sections": [
+    {
+      "title": "Section 1",
+      "questions": [
+        { "id": 1, "text": "What is your familiarity with web accessibility?", "options": ["Not at all", "Somewhat", "Moderate", "Expert"] },
+        { "id": 2, "text": "How often do you perform user testing?", "options": ["Never", "Rarely", "Sometimes", "Often"] },
+        { "id": 3, "text": "Rate your experience with responsive design.", "options": ["Beginner", "Intermediate", "Advanced", "Expert"] },
+        { "id": 4, "text": "Do you use CSS frameworks in projects?", "options": ["Never", "Sometimes", "Often", "Always"] },
+        { "id": 5, "text": "How comfortable are you with JavaScript debugging?", "options": ["Not comfortable", "Somewhat", "Comfortable", "Very comfortable"] },
+        { "id": 6, "text": "Do you write unit tests for frontend code?", "options": ["Never", "Sometimes", "Often", "Always"] }
+      ]
+    },
+    {
+      "title": "Section 2",
+      "questions": [
+        { "id": 7, "text": "How familiar are you with RESTful APIs?", "options": ["Not at all", "Somewhat", "Moderate", "Expert"] },
+        { "id": 8, "text": "Do you use version control (Git) regularly?", "options": ["No", "Occasionally", "Regularly", "Daily"] },
+        { "id": 9, "text": "Rate your experience with performance optimization.", "options": ["Beginner", "Intermediate", "Advanced", "Expert"] },
+        { "id": 10, "text": "Have you deployed an app to production?", "options": ["No", "Once", "Several times", "Many times"] },
+        { "id": 11, "text": "How often do you read browser console logs?", "options": ["Never", "Sometimes", "Often", "Always"] },
+        { "id": 12, "text": "Do you use linters in your workflow?", "options": ["Never", "Sometimes", "Often", "Always"] }
+      ]
+    },
+    {
+      "title": "Section 3",
+      "questions": [
+        { "id": 13, "text": "How comfortable are you with TypeScript or typings?", "options": ["Not at all", "Somewhat", "Moderate", "Expert"] },
+        { "id": 14, "text": "Do you use CSS-in-JS solutions?", "options": ["No", "Occasionally", "Regularly", "Always"] },
+        { "id": 15, "text": "How frequently do you refactor code?", "options": ["Never", "Rarely", "Sometimes", "Often"] },
+        { "id": 16, "text": "Do you follow component-driven development?", "options": ["No", "Occasionally", "Regularly", "Always"] },
+        { "id": 17, "text": "Rate your knowledge of HTTP and caching.", "options": ["Beginner", "Intermediate", "Advanced", "Expert"] },
+        { "id": 18, "text": "Have you used server-side rendering?", "options": ["No", "Once", "A few times", "Regularly"] }
+      ]
+    },
+    {
+      "title": "Section 4",
+      "questions": [
+        { "id": 19, "text": "How do you approach cross-browser testing?", "options": ["Not at all", "Basic", "Thorough", "Automated"] },
+        { "id": 20, "text": "Do you use automated end-to-end tests?", "options": ["No", "Occasionally", "Regularly", "Always"] },
+        { "id": 21, "text": "Rate your skill with build tools (Webpack, Vite).", "options": ["Beginner", "Intermediate", "Advanced", "Expert"] },
+        { "id": 22, "text": "Do you optimize images for web delivery?", "options": ["Never", "Sometimes", "Often", "Always"] },
+        { "id": 23, "text": "How often do you update dependencies?", "options": ["Never", "Rarely", "Sometimes", "Often"] },
+        { "id": 24, "text": "Do you write documentation for your components?", "options": ["No", "Sometimes", "Often", "Always"] }
+      ]
+    },
+    {
+      "title": "Section 5",
+      "questions": [
+        { "id": 25, "text": "How familiar are you with authentication flows?", "options": ["Not at all", "Somewhat", "Moderate", "Expert"] },
+        { "id": 26, "text": "Do you handle form validation on client-side?", "options": ["No", "Sometimes", "Often", "Always"] },
+        { "id": 27, "text": "Rate your familiarity with accessibility ARIA roles.", "options": ["Beginner", "Intermediate", "Advanced", "Expert"] },
+        { "id": 28, "text": "Do you use feature flags in projects?", "options": ["No", "Occasionally", "Regularly", "Always"] },
+        { "id": 29, "text": "How comfortable are you with progressive enhancement?", "options": ["Not at all", "Somewhat", "Moderate", "Expert"] },
+        { "id": 30, "text": "Have you implemented internationalization/localization?", "options": ["No", "Once", "A few times", "Regularly"] }
+      ]
+    }
+    ,
+    {
+      "title": "Section 6",
+      "questions": [
+        { "id": 31, "text": "Provide three numeric metrics for deployment (A, B, C).", "options": [] },
+        { "id": 32, "text": "Provide three numeric metrics for performance (X, Y, Z).", "options": [] }
+      ]
+    }
+  ]
+}
