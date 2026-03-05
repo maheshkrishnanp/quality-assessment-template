@@ -13,7 +13,17 @@ export default function Results() {
         router.replace('/')
         return
       }
-      setPayload(JSON.parse(raw))
+      const parsed = JSON.parse(raw)
+      // verify the result belongs to the currently logged-in user
+      fetch('/api/user').then(r => r.json()).then(u => {
+        const uname = u.username || ''
+        if (parsed.username && parsed.username !== uname) {
+          alert('This assessment was saved by a different user and cannot be viewed here.')
+          router.replace('/')
+          return
+        }
+        setPayload(parsed)
+      }).catch(() => setPayload(parsed))
     } catch (err) {
       console.error('Failed to read results', err)
       router.replace('/')

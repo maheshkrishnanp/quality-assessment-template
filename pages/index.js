@@ -35,10 +35,7 @@ export default function Home() {
 
   const [savedDraft, setSavedDraft] = useState(null)
 
-  React.useEffect(() => {
-    if (typeof window === 'undefined') return
-    setSavedDraft(loadDraft())
-  }, [])
+  const [username, setUsername] = useState('')
 
   // Top dropdowns default to empty; we will restore answers only when
   // the user selects meta values that exactly match the saved draft.
@@ -63,7 +60,7 @@ export default function Home() {
   const [submitted, setSubmitted] = useState(false)
   const [restoredForMeta, setRestoredForMeta] = useState(false)
   // For section 6 numeric inputs: map questionId -> [n1,n2,n3]
-  const [numericInputs, setNumericInputs] = useState((savedDraft && savedDraft.numericInputs) || {})
+  const [numericInputs, setNumericInputs] = useState({})
 
   // Theme handling: light/dark using CSS class on document element
   const THEME_KEY = 'assessmentTheme'
@@ -84,14 +81,15 @@ export default function Home() {
     if (!savedDraft) return
     if (!year || !quarter || !country || !region) return
     if (restoredForMeta) return
-    if (String(savedDraft.year) === String(year) && String(savedDraft.quarter) === String(quarter) && String(savedDraft.country) === String(country) && String(savedDraft.region) === String(region)) {
+    if (String(savedDraft.year) === String(year) && String(savedDraft.quarter) === String(quarter) && String(savedDraft.country) === String(country) && String(savedDraft.region) === String(region) && String(savedDraft.username) === String(username)) {
       setAnswers(savedDraft.answers || {})
       setComments(savedDraft.comments || {})
+      setNumericInputs(savedDraft.numericInputs || {})
       setStarted(!!savedDraft.started)
       setSubmitted(!!savedDraft.submitted)
       setRestoredForMeta(true)
     }
-  }, [year, quarter, country, region, savedDraft, restoredForMeta])
+  }, [year, quarter, country, region, savedDraft, restoredForMeta, username])
 
   // Fetch server-side username (Windows login) if available
   React.useEffect(() => {
@@ -99,8 +97,18 @@ export default function Home() {
     fetch('/api/user')
       .then((r) => r.json())
       .then((j) => {
+        const uname = j.username || ''
+        setUsername(uname)
         const el = document.getElementById('logged-user')
-        if (el) el.textContent = j.username || '(unknown)'
+        if (el) el.textContent = uname || '(unknown)'
+        // Load draft only if it belongs to the same username
+        try {
+          const d = loadDraft()
+          if (d && d.username && d.username === uname) setSavedDraft(d)
+          else setSavedDraft(null)
+        } catch (e) {
+          setSavedDraft(null)
+        }
       })
       .catch(() => {})
   }, [])
@@ -193,7 +201,7 @@ export default function Home() {
       const arr = prev[qId] ? [...prev[qId]] : ['', '', '']
       arr[idx] = cleaned
       const next = { ...prev, [qId]: arr }
-      saveDraft({ answers, comments, numericInputs: next, year, quarter, country, region, started, submitted })
+      saveDraft({ answers, comments, numericInputs: next, year, quarter, country, region, started, submitted, username })
       return next
     })
   }
@@ -208,7 +216,9 @@ export default function Home() {
       country: partial.country !== undefined ? partial.country : country,
       region: partial.region !== undefined ? partial.region : region,
       started: partial.started !== undefined ? partial.started : started,
-      submitted: partial.submitted !== undefined ? partial.submitted : submitted
+      submitted: partial.submitted !== undefined ? partial.submitted : submitted,
+      numericInputs: partial.numericInputs !== undefined ? partial.numericInputs : numericInputs,
+      username: partial.username !== undefined ? partial.username : username
     }
     try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(payload)) } catch (e) { console.warn('Failed to save draft', e) }
   }
@@ -247,10 +257,12 @@ export default function Home() {
 
     const payload = { meta: { year, quarter, country, region }, sections, answers, comments }
     try {
-      sessionStorage.setItem('assessmentResult', JSON.stringify(payload))
+      // include numeric inputs and username so results are tied to the saving user
+      const full = { ...payload, numericInputs, username }
+      sessionStorage.setItem('assessmentResult', JSON.stringify(full))
       // also keep the draft so coming back restores state
       setSubmitted(true)
-      saveDraft({ answers, comments, numericInputs, year, quarter, country, region, started, submitted: true })
+      saveDraft({ answers, comments, numericInputs, year, quarter, country, region, started, submitted: true, username })
       router.push('/results')
     } catch (err) {
       alert('Failed to save results: ' + String(err))
@@ -267,15 +279,16 @@ export default function Home() {
         <h1>Quality Assessment</h1>
 
         <div className="top-bar">
-          <div>
-            <div align="right" style={{ width:'1000px' }}>
-              <button className="theme-toggle" onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}>Toggle Theme</button><br/><br/>
-              <button style={{ marginLeft: 8 }} onClick={() => exportCSV()}>Export CSV</button><br/><br/>
-              <input id="csvImport" type="file" accept="text/csv" style={{ marginLeft: 8 }} onChange={(e) => importCSV(e)} /><br/>
-            </div>
-            <div align="left" style={{ fontSize: 16, marginTop: 4}}>
-              Logged in user: <span id="logged-user">(loading...)</span>
-            </div>
+          <div className="top-left">
+            <h3 style={{ margin: 0 }}>Quality Assessment</h3>
+          </div>
+          <div className="top-center">
+            <button className="theme-toggle" onClick={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}>Toggle Theme</button>
+            <button style={{ marginLeft: 8 }} onClick={() => exportCSV()}>Export CSV</button>
+            <input id="csvImport" type="file" accept="text/csv" style={{ marginLeft: 8 }} onChange={(e) => importCSV(e)} />
+          </div>
+          <div className="top-right">
+            <div style={{ fontSize: 16 }}>Logged in user: <span id="logged-user">(loading...)</span></div>
           </div>
         </div>
 
@@ -338,25 +351,24 @@ export default function Home() {
                       const nums = numericInputs[q.id] || ['', '', '']
                       return (
                         <div key={q.id} className="question-card">
-                          <div className="question-text">{q.id}. {q.text}</div><br/>
-                          <div style={{ display: 'block', gap: 8 }}>
+                          <div className="question-text">{q.id}. {q.text}</div>
+                          <div className="numeric-inputs">
                             {[0,1,2].map((i) => (
-                              <label key={i} className="option-label">
-                                <br/><br/><br/>
-                              <span>Value {i}</span>
-                              <input
-                                key={i}
-                                type="text"
-                                inputMode="numeric"
-                                pattern="[0-9]*"
-                                value={nums[i] || ''}
-                                onChange={(e) => handleNumericChange(q.id, i, e.target.value)}
-                                placeholder={`Value ${i+1}`}
-                                disabled={submitted}
-                                style={{ padding:6 }}
-                              /></label>
+                              <div key={i} className="numeric-row">
+                                <label style={{ display:'block', fontSize:12, marginBottom:4 }}>Value {i+1}</label>
+                                <input
+                                  type="text"
+                                  inputMode="numeric"
+                                  pattern="[0-9]*"
+                                  value={nums[i] || ''}
+                                  onChange={(e) => handleNumericChange(q.id, i, e.target.value)}
+                                  placeholder={`Value ${i+1}`}
+                                  disabled={submitted}
+                                  style={{ padding:6, width:'180px' }}
+                                />
+                              </div>
                             ))}
-                          </div><br/>
+                          </div>
                         </div>
                       )
                     }
@@ -391,6 +403,10 @@ export default function Home() {
       </main>
 
       <style jsx>{`
+        .top-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:12px }
+        .top-left { flex:0 0 auto }
+        .top-center { flex:1 1 auto; display:flex; gap:8px; justify-content:center }
+        .top-right { flex:0 0 auto }
         .top-controls { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:12px }
         .control { display:flex; flex-direction:column }
         .questions-grid { display:grid; grid-template-columns:1fr 1fr; gap:12px }
@@ -398,6 +414,8 @@ export default function Home() {
         .option-label { display:flex; gap:8px; align-items:center }
         .comment textarea { width:100% }
         .submit-row { margin-top:16px }
+        .numeric-inputs { display:flex; flex-direction:column; gap:8px; margin-top:8px }
+        .numeric-row { display:flex; flex-direction:column }
       `}</style>
     </div>
   )
